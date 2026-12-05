@@ -6,12 +6,12 @@
 
 ## Objetivo
 
-Guardar de forma privada y segura fotos, firmas, logos y documentos, con una interfaz única compatible con S3 (MinIO en local, Azure Blob en la nube).
+Guardar de forma privada y segura fotos, firmas, logos y documentos, con una interfaz única compatible con S3 (Garage en local y en el servidor, Azure Blob en la nube).
 
 ## Alcance
 
 **Incluido**
-- Adaptador de almacenamiento con implementación S3 (MinIO en local). Azure Blob se usa en modo compatible con S3, cambiando solo variables de entorno (RNF-STO-03); no hay un adaptador Azure aparte.
+- Adaptador de almacenamiento con implementación S3 (Garage en local). Azure Blob se usa en modo compatible con S3, cambiando solo variables de entorno (RNF-STO-03); no hay un adaptador Azure aparte.
 - Subida de archivos desde la PWA (también diferida tras el modo sin conexión).
 - URLs firmadas de corta duración para ver y descargar.
 - Organización de claves por organización.
@@ -44,7 +44,7 @@ Guardar de forma privada y segura fotos, firmas, logos y documentos, con una int
 | --- | --- | --- |
 | RNF-STO-01 | Must | Los contenedores o buckets son privados; nunca acceso público. |
 | RNF-STO-02 | Must | Almacenamiento alojado en la UE. |
-| RNF-STO-03 | Must | Cambiar de MinIO a Azure Blob solo requiere variables de entorno. |
+| RNF-STO-03 | Must | Cambiar de Garage a Azure Blob solo requiere variables de entorno. |
 | RNF-STO-04 | Must | Los logs del módulo registran solo claves y tamaños, nunca el contenido de los archivos (RGPD). |
 
 ## Dependencias
@@ -63,6 +63,7 @@ Guardar de forma privada y segura fotos, firmas, logos y documentos, con una int
 
 ## Historial de cambios
 
+- 2026-12-05 — MinIO sustituido por Garage en las menciones del módulo; sin cambios de requisitos (#48).
 - 2026-11-27 — Issue #40: nuevo RF-STO-12 y CA-STO-06 (tamaño máximo según el plan de la organización).
 
 - 2026-11-26 — Revisión del arquitecto: alcance S3/Azure en modo S3 y fuera de alcance ampliado (#25).

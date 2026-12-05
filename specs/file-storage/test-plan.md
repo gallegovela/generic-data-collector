@@ -5,12 +5,12 @@
 - **Responsable:** analyst-programmer (escribe en `design` y lo ejecuta en `testPR`), architect (revisa)
 - **Issues:** #25
 
-Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-25` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `minio`, `mailpit`), nunca `localhost`. Los casos de integración con MinIO se activan con `STORAGE_INTEGRATION=1`.
+Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-25` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `garage`, `mailpit`), nunca `localhost`. Los casos de integración con Garage se activan con `STORAGE_INTEGRATION=1`.
 
 ## Preparación
 
 ```bash
-npm run test:stack:up      # imágenes de la rama, servicios, bucket formia, migraciones y app
+npm run test:stack:up      # imágenes de la rama, servicios, Garage con bucket formia, migraciones y app
 ```
 
 ## Comprobaciones generales
@@ -29,7 +29,7 @@ No hay G5 (Playwright): #25 no tiene interfaz ni toca el recorrido de la demo.
 ### PP-STO-01 — La URL firmada caduca
 
 - **Cubre:** CA-STO-01, RF-STO-02
-- **Tipo:** automático (Vitest, integración con MinIO)
+- **Tipo:** automático (Vitest, integración con Garage)
 - **Precondiciones:** ninguna además de la preparación.
 - **Pasos:**
   ```bash
@@ -90,12 +90,12 @@ No hay G5 (Playwright): #25 no tiene interfaz ni toca el recorrido de la demo.
 ### PP-STO-07 — El bucket es privado
 
 - **Cubre:** RNF-STO-01
-- **Tipo:** automático (Vitest, integración con MinIO)
+- **Tipo:** automático (Vitest, integración con Garage)
 - **Pasos:**
   ```bash
   npm run test:stack:run -- env STORAGE_INTEGRATION=1 npx vitest run src/server/storage/s3-storage-adapter.integration.test.ts -t "privado"
   ```
-- **Resultado esperado:** código de salida 0 y al menos 1 test: tras subir un objeto, un `fetch` a `http://minio:9000/formia/<clave>` sin firma devuelve 403, y con la URL firmada devuelve 200 con el mismo contenido.
+- **Resultado esperado:** código de salida 0 y al menos 1 test: tras subir un objeto, un `fetch` a `http://garage:3900/formia/<clave>` sin firma devuelve 403, y con la URL firmada devuelve 200 con el mismo contenido.
 
 ### PP-STO-08 — Huérfanos
 
@@ -117,10 +117,10 @@ No hay G5 (Playwright): #25 no tiene interfaz ni toca el recorrido de la demo.
   ```
 - **Resultado esperado:** código de salida 0 y al menos 3 tests: `STORAGE_SIGNED_URL_TTL_SECONDS=901` es inválido; `STORAGE_MAX_UPLOAD_BYTES` por defecto es 10485760; `S3_PUBLIC_ENDPOINT` es opcional; tras una subida, el log solo contiene `key` y `sizeBytes` (no bytes ni nombre de archivo).
 
-### PP-STO-10 — Subida y lectura contra la aplicación y MinIO reales
+### PP-STO-10 — Subida y lectura contra la aplicación y Garage reales
 
 - **Cubre:** CA-STO-03, CA-STO-04, CA-STO-05 (de extremo a extremo en la capa de servicio)
-- **Tipo:** automático (Vitest, integración con PostgreSQL y MinIO)
+- **Tipo:** automático (Vitest, integración con PostgreSQL y Garage)
 - **Pasos:**
   ```bash
   npm run test:stack:run -- env STORAGE_INTEGRATION=1 npx vitest run src/server/storage/storage.integration.test.ts
@@ -139,5 +139,6 @@ npm run test:stack:down     # en testPR y module-test lo hace el workflow
 
 ## Historial de cambios
 
+- 2026-12-05 — MinIO sustituido por Garage: servicio `garage`, endpoint `http://garage:3900` (#48)
 - 2026-11-26 — PP-STO-05: caso de carrera con distinto tipo (revisión del arquitecto) (#25)
 - 2026-11-26 — Plan de pruebas inicial (#25)

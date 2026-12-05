@@ -5,7 +5,7 @@
 - **Responsable:** analyst-programmer (escribe en `design` y lo ejecuta en `testPR`), architect (revisa)
 - **Issues:** #33
 
-Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-33` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `minio`, `mailpit`), nunca `localhost`. Este módulo necesita PostgreSQL, MinIO y la app.
+Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-33` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `garage`, `mailpit`), nunca `localhost`. Este módulo necesita PostgreSQL, Garage y la app.
 
 Convención: cada test cuyo título contiene el identificador del criterio (`CA-COL-0N`) se selecciona con `-t "CA-COL-0N"` (Vitest) o `-g "CA-COL-0N"` (Playwright). «Pasan» significa: código de salida 0, al menos un test seleccionado y ninguno fallido ni omitido. Este plan cubre solo el relleno en línea (#33); los criterios sin conexión (CA-COL-01) se probarán con su pieza.
 
@@ -54,7 +54,7 @@ npm run test:stack:run -- npm run db:seed        # organización demo, admin y f
 ### PP-COL-03 — Rellenar con foto y firma y guardar
 
 - **Cubre:** CA-COL-04, RF-COL-09, RF-COL-10, RF-COL-11, RF-COL-13, RF-COL-18, RF-COL-20
-- **Tipo:** automático (Vitest con PostgreSQL y MinIO + Playwright)
+- **Tipo:** automático (Vitest con PostgreSQL y Garage + Playwright)
 - **Precondiciones:** seed aplicado; formulario publicado por el propio test con todos los tipos de campo.
 - **Pasos:**
   ```bash

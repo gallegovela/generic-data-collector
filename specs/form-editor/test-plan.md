@@ -5,7 +5,7 @@
 - **Responsable:** analyst-programmer (escribe en `design` y lo ejecuta en `testPR`), architect (revisa)
 - **Issues:** #6, #34
 
-Este plan se ejecuta en la etapa `testPR`, sobre la rama de la PR (`issue-<n>`) y **antes de fusionarla**. Necesita PostgreSQL (`Form` es una tabla real) pero no MinIO ni Mailpit: este módulo no sube archivos ni envía email.
+Este plan se ejecuta en la etapa `testPR`, sobre la rama de la PR (`issue-<n>`) y **antes de fusionarla**. Necesita PostgreSQL (`Form` es una tabla real) pero no Garage ni Mailpit: este módulo no sube archivos ni envía email.
 
 ## Preparación
 

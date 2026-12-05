@@ -5,7 +5,7 @@
 - **Responsable:** analyst-programmer (escribe en `design` y lo ejecuta en `testPR`), architect (revisa)
 - **Issues:** #40
 
-Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-40` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `minio`, `mailpit`), nunca `localhost`.
+Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-40` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `garage`, `mailpit`), nunca `localhost`.
 
 En todos los casos con `-t`, «al menos N tests» significa que Vitest informa de N o más tests pasados; **0 tests ejecutados es un fallo** aunque el código de salida sea 0.
 
