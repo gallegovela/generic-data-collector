@@ -13,7 +13,7 @@ El plan de pruebas dice **cómo se comprueba, antes de fusionar la PR, que la ra
 2. Para cada criterio de aceptación que añade o cambia el issue, escribe al menos un caso `PP-<MOD>-NN`. Los números no se reutilizan ni se renumeran; un caso que ya no aplica se tacha: `~~PP-FSC-04~~ (retirado: sustituido por PP-FSC-09)`.
 3. Cada caso indica: **Cubre** (`CA-<MOD>-NN`), **Tipo**, **Precondiciones**, **Pasos** (comandos exactos) y **Resultado esperado** comprobable (código de salida, texto de la salida, código HTTP, campos del JSON).
 4. Prefiere los tests automáticos que el plan de acción ya pide al programador (`npm run test:stack:run -- npx vitest run <fichero>`, `npm run test:stack:run -- npx playwright test <fichero>`). Añade casos con `curl` solo para lo que no cubren, contra la app ya arrancada: `npm run test:stack:run -- curl -fsS http://web:3000/...`.
-5. Mantén la **Preparación** y la **Limpieza** al día. La preparación empieza siempre con `npm run test:stack:up`, que ya construye la rama, levanta PostgreSQL, MinIO y Mailpit, crea el bucket, migra y arranca la app; añade solo lo específico (por ejemplo, el seed). Si el módulo añade a `.env.example` una variable que apunta a `localhost`, añádela también en `docker-compose.test.yml` con el nombre del servicio.
+5. Mantén la **Preparación** y la **Limpieza** al día. La preparación empieza siempre con `npm run test:stack:up`, que ya construye la rama, levanta PostgreSQL, Garage y Mailpit, prepara el bucket, migra y arranca la app; añade solo lo específico (por ejemplo, el seed). Si el módulo añade a `.env.example` una variable que apunta a `localhost`, añádela también en `docker-compose.test.yml` con el nombre del servicio.
 6. Lo que solo puede comprobar una persona (aspecto visual, uso real en el móvil) va en **Comprobaciones manuales**. El agente no lo ejecuta; lo deja listado para quien fusiona.
 7. Anota el cambio en el historial del fichero citando el issue.
 
@@ -23,7 +23,7 @@ Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en conten
 
 Otras restricciones del entorno:
 
-- Dentro de `tests`, los servicios se llaman por su nombre: `web:3000`, `postgres:5432`, `minio:9000`, `mailpit:1025` (SMTP) y `mailpit:8025` (API de Mailpit para comprobar emails). Nunca `localhost`.
+- Dentro de `tests`, los servicios se llaman por su nombre: `web:3000`, `postgres:5432`, `garage:3900`, `mailpit:1025` (SMTP) y `mailpit:8025` (API de Mailpit para comprobar emails). Nunca `localhost`.
 - Antes de las pruebas, el workflow fusiona la última rama principal en la rama de la PR (sin subirla) y levanta el entorno; al final lo borra. Cada PR tiene su propio entorno (`COMPOSE_PROJECT_NAME=formia-testpr-<n>`), aislado de las demás y de la demo desplegada.
 - Las variables salen de `.env.example`: no hay secretos reales. Un caso que necesite una API externa real (Anthropic, SMTP real) no se puede ejecutar; usa mocks en los tests o pásalo a comprobaciones manuales.
 

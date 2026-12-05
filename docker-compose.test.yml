@@ -1,8 +1,8 @@
 # Entorno de pruebas en contenedores: la rama completa (app de producción `web`
-# + PostgreSQL, MinIO y Mailpit) y un contenedor `tests` con el código y
+# + PostgreSQL, Garage y Mailpit) y un contenedor `tests` con el código y
 # las dependencias de desarrollo, todo en la misma red de Docker. Las
 # pruebas se ejecutan dentro de `tests` y llegan a los servicios por su
-# nombre (postgres, minio, mailpit, web), nunca por localhost.
+# nombre (postgres, garage, mailpit, web), nunca por localhost.
 #
 # No se usa directamente: scripts/test-stack.sh (npm run test:stack:*)
 # lo combina con docker-compose.yml y aísla cada ejecución con
@@ -18,37 +18,23 @@
 
 x-test-env: &test-env
   DATABASE_URL: postgresql://formia:formia@postgres:5432/formia
-  S3_ENDPOINT: http://minio:9000
-  S3_ACCESS_KEY: minioadmin
-  S3_SECRET_KEY: minioadmin
+  S3_ENDPOINT: http://garage:3900
+  S3_REGION: garage
+  S3_ACCESS_KEY: GK0123456789abcdef01234567
+  S3_SECRET_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
   S3_FORCE_PATH_STYLE: "true"
 
 services:
   postgres:
     ports: !reset []
 
-  minio:
+  # Garage y garage-init (layout, clave y bucket formia) vienen de
+  # docker-compose.yml; garage-init se ejecuta con `run` desde test-stack.sh.
+  garage:
     ports: !reset []
 
   mailpit:
     ports: !reset []
-
-  # Crea el bucket de .env.example (formia) para las pruebas que suben
-  # archivos. Se ejecuta una vez con `run`. Usa la misma imagen que el
-  # servicio minio (que trae `mc`), para no depender de otra imagen:
-  # MinIO ya no publica sus imágenes en Docker Hub ni en quay.io, y en el
-  # runner se cargan a mano (ver "Pruebas en contenedores" en
-  # specs/platform/design.md).
-  minio-init:
-    image: minio/minio:latest
-    profiles: ["tests"]
-    depends_on:
-      - minio
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        until mc alias set local http://minio:9000 minioadmin minioadmin >/dev/null 2>&1; do sleep 1; done
-        mc mb --ignore-existing local/formia
 
   # La imagen de producción construida desde la rama: la que prueban
   # Playwright (E2E_BASE_URL) y los casos con curl. Se llama `web` y no
@@ -68,8 +54,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      minio:
-        condition: service_started
+      garage:
+        condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
       interval: 5s
