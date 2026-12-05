@@ -202,8 +202,10 @@ Se combina con `docker-compose.yml` (`-f docker-compose.yml -f docker-compose.pr
 | Servicio | Variables | Origen |
 | --- | --- | --- |
 | `app` | `NODE_ENV=production`, `S3_ENDPOINT=http://garage:3900`, `S3_FORCE_PATH_STYLE=true`, `DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}` | Fijadas en el fichero; pisan las de `.env` para que la app use siempre los nombres de servicio de la red interna de Docker, nunca `localhost`. El resto (`S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION`) llega por `env_file: .env`. |
-| `garage` | Ninguna credencial: Garage no tiene usuario root; la clave S3 se crea en `garage-init`. `ports: []` | — |
-| `garage-init` | `S3_ACCESS_KEY=${S3_ACCESS_KEY:?...}`, `S3_SECRET_KEY=${S3_SECRET_KEY:?...}`, `S3_BUCKET` | `.env` (en `docker-compose.yml` tienen por defecto las credenciales fijas de desarrollo; en producción se exigen) |
+| `garage` | `GARAGE_RPC_SECRET=${GARAGE_RPC_SECRET:?...}` (pisa el `rpc_secret` fijo de desarrollo del `garage.toml`; 64 hexadecimales). Garage no tiene usuario root; la clave S3 se crea en `garage-init`. `ports: []`. `networks: [default]` (solo la red del proyecto) | `.env` |
+| `garage-init` | `S3_ACCESS_KEY=${S3_ACCESS_KEY:?...}`, `S3_SECRET_KEY=${S3_SECRET_KEY:?...}`, `S3_BUCKET`, `GARAGE_RPC_SECRET=${GARAGE_RPC_SECRET:?...}`. `networks: [default]` | `.env` (en `docker-compose.yml` tienen por defecto las credenciales fijas de desarrollo; en producción se exigen) |
+
+**Aislamiento de la RPC de Garage (revisión #48).** El `rpc_secret` fijo del `garage.toml` está en el repositorio y solo vale en local y pruebas. En producción propia, `garage` y `garage-init` van **solo en la red por defecto del proyecto**, sin unirse a `${SHARED_NETWORK}`: así ningún contenedor de la red compartida alcanza el puerto RPC 3901 ni puede administrar el clúster, y tampoco choca el nombre `garage` con el `shared-garage` de esa red. Solo `app` se une a las dos redes y llega a Garage por el alias de servicio `garage` de la red del proyecto. `GARAGE_RPC_SECRET` se pasa desde `.env` (nueva variable en `.env.example`, con el valor de desarrollo por defecto; en el servidor se sustituye por un secreto propio). Con `COMPOSE_PROFILES=none` no cambia nada.
 | `postgres` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` (por defecto `formia` salvo la contraseña); el healthcheck usa `$POSTGRES_USER` | `.env` |
 
 - Solo `app` publica puerto, y solo en `127.0.0.1:${APP_PORT:-3000}` (el tráfico externo entra por nginx); PostgreSQL, Garage y Mailpit quedan en la red interna (`ports: []`).
@@ -296,7 +298,7 @@ Servicios en `docker-compose.yml` (los dos con el perfil `garage`):
 
 1. Espera, con reintentos de 1 s y un máximo de 60, a que `garage status` responda (no depende del `healthcheck`).
 2. Obtiene el id del nodo con `garage status` (primera columna de la fila del nodo).
-3. Si `garage layout show` no contiene aún el nodo: `garage layout assign -z dc1 -c 1G <id>` y `garage layout apply --version 1`. Si ya tiene layout, no hace nada.
+3. Si `garage status` muestra el nodo con `NO ROLE ASSIGNED`: `garage layout assign -z dc1 -c 1G <id>` (se ejecuta siempre en ese caso, aunque quedara un `assign` pendiente de una ejecución interrumpida) y `garage layout apply --version <N>`, con `N` = versión actual del layout + 1 (la que indica `garage layout show`; 1 en un clúster nuevo). Después espera, con reintentos de 1 s y un máximo de 60, a que `garage status` ya no muestre `NO ROLE ASSIGNED` para el nodo, de modo que ninguna petición S3 llegue antes de que el layout esté aplicado. Si el nodo ya tiene rol, no hace nada.
 4. Si `garage key info "$S3_ACCESS_KEY"` falla: `garage key import --yes "$S3_ACCESS_KEY" "$S3_SECRET_KEY" -n formia-dev`.
 5. Si `garage bucket info "$S3_BUCKET"` falla: `garage bucket create "$S3_BUCKET"`.
 6. `garage bucket allow --read --write --owner "$S3_BUCKET" --key "$S3_ACCESS_KEY"` (repetirlo no falla).
@@ -344,4 +346,5 @@ No cambian: `src/server/storage/` (el adaptador usa `S3_FORCE_PATH_STYLE=true`),
 - 2026-11-17 — Despliegue (#3): `deploy.yml` genera `.env` a partir de `.env.example` y de los secrets y variables del environment `ionosL1`; `docker-compose.prod.yml` toma de `.env` las credenciales de PostgreSQL y MinIO y fija los endpoints internos de la app; nuevas variables `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DB` en `.env.example`. Nueva sección "Despliegue".
 - 2026-11-24 — `docker-compose.prod.yml`: PostgreSQL y MinIO se pueden desactivar (perfiles y `COMPOSE_PROFILES`) para usar los servicios del servidor; nuevas variables `COMPOSE_PROFILES`, `POSTGRES_HOST`, `POSTGRES_PORT`, `S3_DOCKER_ENDPOINT`, `SHARED_NETWORK` y `APP_PORT` en `.env.example`.
 - 2026-11-24 — Registro mínimo de errores del servidor (RNF-PLT-05): `onRequestError` en `instrumentation.ts` y `src/server/platform/error-log.ts`.
+- 2026-12-05 — Revisión del arquitecto (#48): guardia del layout de `init.sh` basado en `NO ROLE ASSIGNED` con espera posterior; en producción `garage` y `garage-init` solo en la red del proyecto y `GARAGE_RPC_SECRET` desde `.env`.
 - 2026-12-05 — MinIO sustituido por Garage con versión fija (#48): nueva sección "Almacenamiento S3 con Garage" (decisión, `docker/garage/`, servicios `garage` y `garage-init`, variables); se retira el procedimiento manual `docker save | docker load`; `docker-compose.prod.yml`, `test-stack.sh` y perfil `garage` actualizados.
