@@ -348,3 +348,4 @@ No cambian: `src/server/storage/` (el adaptador usa `S3_FORCE_PATH_STYLE=true`),
 - 2026-11-24 — Registro mínimo de errores del servidor (RNF-PLT-05): `onRequestError` en `instrumentation.ts` y `src/server/platform/error-log.ts`.
 - 2026-12-05 — Revisión del arquitecto (#48): guardia del layout de `init.sh` basado en `NO ROLE ASSIGNED` con espera posterior; en producción `garage` y `garage-init` solo en la red del proyecto y `GARAGE_RPC_SECRET` desde `.env`.
 - 2026-12-05 — MinIO sustituido por Garage con versión fija (#48): nueva sección "Almacenamiento S3 con Garage" (decisión, `docker/garage/`, servicios `garage` y `garage-init`, variables); se retira el procedimiento manual `docker save | docker load`; `docker-compose.prod.yml`, `test-stack.sh` y perfil `garage` actualizados.
+- 2026-12-05 — Versiones elegidas (#48): `dxflrs/garage:v2.1.0`, `alpine:3.20`, `axllent/mailpit:v1.21.8`.
