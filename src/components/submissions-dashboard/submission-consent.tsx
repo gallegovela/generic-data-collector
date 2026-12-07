@@ -3,7 +3,7 @@ import type { SubmissionConsent } from "@/lib/submissions-dashboard/create-submi
 /**
  * Prueba de aceptación de términos de una respuesta, solo lectura.
  *
- * Cubre: RF-SUB-13, CA-SUB-15
+ * Cubre: RF-SUB-14, CA-SUB-16
  */
 export function SubmissionConsentBlock({ consent }: { consent: SubmissionConsent | null }) {
   if (!consent) return null;

@@ -55,8 +55,8 @@ test("CA-SUB-07: la ficha es de solo lectura", async ({ page }) => {
   await expect(page.getByRole("button", { name: /guardar|editar/i })).toHaveCount(0);
 });
 
-test.describe("CA-SUB-15 prueba de aceptación en la ficha", () => {
-  // Cubre: CA-SUB-15
+test.describe("CA-SUB-16 prueba de aceptación en la ficha", () => {
+  // Cubre: CA-SUB-16
   test("con consent muestra el bloque y los dos enlaces", async ({ page }) => {
     await page.goto(`/admin/forms/${formId}/submissions/${consentSubmissionId}`);
     await expect(page.getByTestId("submission-consent")).toBeVisible();
@@ -64,7 +64,7 @@ test.describe("CA-SUB-15 prueba de aceptación en la ficha", () => {
     await expect(page.getByTestId("privacy-link")).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  // Cubre: CA-SUB-15
+  // Cubre: CA-SUB-16
   test("sin consent no muestra el bloque", async ({ page }) => {
     await expect(page.getByTestId("submission-consent")).toHaveCount(0);
   });

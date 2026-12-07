@@ -55,7 +55,7 @@ export function buildSampleSubmissions(formId: string, prefix: string): SampleSu
   }));
 }
 
-/** Prueba de aceptación de ejemplo para una respuesta (#38). Cubre: CA-SUB-15 */
+/** Prueba de aceptación de ejemplo para una respuesta (#38). Cubre: CA-SUB-16 */
 export function buildSampleConsent(formVersionNumber = 1) {
   return {
     acceptedAt: new Date().toISOString(),

@@ -6,13 +6,13 @@ import { prisma } from "@/server/db/client";
 import { getStorageAdapter, setStorageAdapterForTests } from "./storage-adapter";
 import { getSignedFileUrl, uploadFile } from "./storage.service";
 
-// Requiere PostgreSQL y MinIO reales (STORAGE_INTEGRATION=1).
+// Requiere PostgreSQL y Garage reales (STORAGE_INTEGRATION=1).
 // Cubre: CA-STO-03, CA-STO-04, CA-STO-05 (PP-STO-10).
 
 const enabled = process.env.STORAGE_INTEGRATION === "1";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9, 8, 7, 6]);
 
-describe.skipIf(!enabled)("storage (PostgreSQL + MinIO)", () => {
+describe.skipIf(!enabled)("storage (PostgreSQL + Garage)", () => {
   let org: { id: string };
 
   beforeAll(async () => {

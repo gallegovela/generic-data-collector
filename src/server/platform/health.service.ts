@@ -23,7 +23,7 @@ async function defaultCheckStorage(): Promise<boolean> {
   const { S3_ENDPOINT } = getEnv();
 
   try {
-    // Cualquier respuesta HTTP (incluido un 403 de MinIO sin
+    // Cualquier respuesta HTTP (incluido un 403 de Garage sin
     // credenciales) demuestra que el almacenamiento es accesible por
     // red; solo un error de red cuenta como "error".
     await fetch(S3_ENDPOINT, { signal: AbortSignal.timeout(STORAGE_CHECK_TIMEOUT_MS) });

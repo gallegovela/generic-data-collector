@@ -402,7 +402,7 @@ Extremo a extremo (Playwright; helpers en `e2e/helpers/form-publishing.ts`: `log
 
 ## Términos y condiciones en formularios públicos (#38)
 
-Añade la aceptación obligatoria de términos y condiciones a los formularios `public`. Cubre RF-PUB-12 a RF-PUB-15, RNF-PUB-04, CA-PUB-08 a CA-PUB-11 y, de otros módulos, RF-SUB-13, RF-GDPR-06 a RF-GDPR-08. **No depende de #33**: se desarrolla desde la rama principal. La casilla de la pantalla de relleno queda fuera (ver "Lado de quien rellena: fuera de #38").
+Añade la aceptación obligatoria de términos y condiciones a los formularios `public`. Cubre RF-PUB-12 a RF-PUB-15, RNF-PUB-04, CA-PUB-08 a CA-PUB-11 y, de otros módulos, RF-SUB-14, RF-GDPR-06 a RF-GDPR-08. **No depende de #33**: se desarrolla desde la rama principal. La casilla de la pantalla de relleno queda fuera (ver "Lado de quien rellena: fuera de #38").
 
 ### Decisiones
 
@@ -597,9 +597,9 @@ Nombre de cada test: incluye el identificador del criterio.
 | CA-PUB-11 | Vitest (integración) | idem — `describe("CA-PUB-11")`: `getPublishedFormBySlug` en `public` devuelve `consent` con los dos enlaces y `organizationName`, sin `declaredByUserId`; en `registered`, `consent` es `null`. |
 | CA-PUB-08, CA-PUB-11 | Playwright | `e2e/form-publishing-consent.spec.ts` — el panel: con "Público con enlace" aparecen `consent-fields`; publicar con la declaración sin marcar muestra error; con datos válidos aparece el enlace; `GET /api/public/forms/<slug>` sin cookies trae `consent` y `organizationName` y no contiene `declaredBy`. |
 | CA-PUB-10 | Playwright | idem — formulario publicado en `registered`: elegir "Público con enlace" muestra el aviso y **no** cambia el modo en el servidor hasta publicar con términos. |
-Los criterios de la respuesta (CA-SUB-15) se prueban en `submissions-dashboard` (ver su `design.md`), sobre el servicio `createSubmission`, sin pantalla de relleno.
+Los criterios de la respuesta (CA-SUB-16) se prueban en `submissions-dashboard` (ver su `design.md`), sobre el servicio `createSubmission`, sin pantalla de relleno.
 
-**Nombre de los `describe`.** Cada bloque de pruebas por criterio se llama exactamente `describe("CA-PUB-08", …)`, `describe("CA-PUB-09", …)`, `describe("CA-PUB-10", …)`, `describe("CA-PUB-11", …)` (y `describe("CA-SUB-15", …)` en respuestas); en Playwright, `test.describe("CA-PUB-08 ...", …)` con el identificador al principio del título. Así `vitest -t "CA-PUB-08"` y `playwright -g "CA-PUB-08"` seleccionan solo ese criterio. Un caso del plan de pruebas ejecuta un `-t` por identificador (varias invocaciones, o una alternancia `-t "CA-PUB-10|CA-PUB-09"`, que es una expresión regular).
+**Nombre de los `describe`.** Cada bloque de pruebas por criterio se llama exactamente `describe("CA-PUB-08", …)`, `describe("CA-PUB-09", …)`, `describe("CA-PUB-10", …)`, `describe("CA-PUB-11", …)` (y `describe("CA-SUB-16", …)` en respuestas); en Playwright, `test.describe("CA-PUB-08 ...", …)` con el identificador al principio del título. Así `vitest -t "CA-PUB-08"` y `playwright -g "CA-PUB-08"` seleccionan solo ese criterio. Un caso del plan de pruebas ejecuta un `-t` por identificador (varias invocaciones, o una alternancia `-t "CA-PUB-10|CA-PUB-09"`, que es una expresión regular).
 
 Los tests de #26 que publican en `public` pasan a usar `TEST_CONSENT_INPUT` (el desarrollador los actualiza; no cambian de intención).
 

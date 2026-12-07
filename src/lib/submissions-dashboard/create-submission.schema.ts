@@ -38,7 +38,7 @@ export const createSubmissionInputSchema = z.object({
 });
 export type CreateSubmissionInput = z.input<typeof createSubmissionInputSchema>;
 
-/** Prueba de aceptación guardada en `Submission.consent`. Cubre: RF-SUB-13 */
+/** Prueba de aceptación guardada en `Submission.consent`. Cubre: RF-SUB-14 */
 export const SubmissionConsentSchema = z.object({
   acceptedAt: z.string().datetime(),
   termsUrl: z.string().url(),

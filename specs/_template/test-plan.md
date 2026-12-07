@@ -5,7 +5,7 @@
 - **Responsable:** analyst-programmer (escribe en `design` y lo ejecuta en `testPR`), architect (revisa)
 - **Issues:** #<issue de design>
 
-Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-<n>` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `minio`, `mailpit`), nunca `localhost`. Cada caso tiene que poder ejecutarlo un agente sin intervención de una persona: comandos concretos y un resultado esperado comprobable. Lo que solo pueda comprobar una persona (por ejemplo, el aspecto visual) va en "Comprobaciones manuales", que el agente no ejecuta pero lista en su informe.
+Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-<n>` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`, `garage`, `mailpit`), nunca `localhost`. Cada caso tiene que poder ejecutarlo un agente sin intervención de una persona: comandos concretos y un resultado esperado comprobable. Lo que solo pueda comprobar una persona (por ejemplo, el aspecto visual) va en "Comprobaciones manuales", que el agente no ejecuta pero lista en su informe.
 
 ## Preparación
 

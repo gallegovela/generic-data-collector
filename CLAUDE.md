@@ -197,7 +197,7 @@ Decisiones iniciales; se pueden cambiar si hay un buen motivo, pero hay que habl
 | Base de datos | PostgreSQL; definición de formularios y respuestas en JSONB |
 | ORM | Prisma |
 | Autenticación | Auth.js (email + contraseña o enlace mágico) |
-| Archivos (fotos, firmas, logos) | Almacenamiento compatible con S3 (MinIO en local, Azure Blob en la nube) |
+| Archivos (fotos, firmas, logos) | Almacenamiento compatible con S3 (Garage en local, Azure Blob en la nube) |
 | IA | API de Anthropic (Claude) con salida JSON validada |
 | Validación | Zod (un mismo esquema en cliente y servidor) |
 | PDF | Generación en el servidor (react-pdf o similar) |
@@ -261,7 +261,7 @@ Reglas:
 Pendientes de crear al inicializar el proyecto. Objetivo:
 
 ```bash
-docker compose up -d      # PostgreSQL, MinIO y Mailpit en local
+docker compose up -d      # PostgreSQL, Garage y Mailpit en local
 npm run test:stack:up     # entorno de pruebas en contenedores (rama + servicios), el que usa el pipeline
 npm run test:stack:run -- npm test   # cualquier comando dentro de ese entorno
 npm run test:stack:down   # lo borra todo

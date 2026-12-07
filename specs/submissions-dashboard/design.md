@@ -493,7 +493,7 @@ export async function createSubmission(input: CreateSubmissionInput): Promise<Cr
 
 ## Prueba de aceptación de términos (#38)
 
-Cubre RF-SUB-13 y CA-SUB-15. La decisión y el recorrido completo están en [form-publishing/design.md](../form-publishing/design.md#términos-y-condiciones-en-formularios-públicos-38); aquí solo lo que cambia en este módulo.
+Cubre RF-SUB-14 y CA-SUB-16. La decisión y el recorrido completo están en [form-publishing/design.md](../form-publishing/design.md#términos-y-condiciones-en-formularios-públicos-38); aquí solo lo que cambia en este módulo.
 
 - **Modelo:** `Submission.consent Json?` (migración `add_consent_terms`, compartida con `FormVersion.consent`). Nulo en `registered` y en respuestas anteriores.
 - **Tipo guardado:**
@@ -516,7 +516,7 @@ export function parseSubmissionConsent(raw: unknown): SubmissionConsent | null; 
 - **Servicio** (`createSubmission`): en el paso 8, si `input.consent` existe, `insertSubmission` recibe `consent: { ...input.consent, acceptedAt: new Date().toISOString() }`; si no, `null`. En la rama idempotente (paso 4) no se toca: devuelve la fila existente con su `consent` original. El servicio no decide cuándo se exige la aceptación: lo hará quien llame (la pieza de relleno de `field-collector`, posterior a #33). En #38 `createSubmission` solo acepta y guarda `consent`, y se prueba sobre el servicio, sin pantalla de relleno.
 - **Repositorio:** `insertSubmission` acepta `consent: SubmissionConsent | null`. `SubmissionListItem` no cambia (el listado no muestra el consentimiento).
 - **Interfaz:** `src/components/submissions-dashboard/submission-consent.tsx` (nuevo): `SubmissionConsentBlock({ consent: SubmissionConsent | null })`. Con `null` no pinta nada. Si no, `data-testid="submission-consent"` con «Términos aceptados el <fecha y hora local> (versión <n> del formulario)» y enlaces `terms-link` y `privacy-link` (`target="_blank"`, `rel="noopener noreferrer"`). `submission-detail.tsx` lo monta bajo los datos de cabecera, solo lectura.
-- **Tests:** `submission.service.test.ts` — `describe("CA-SUB-15")`: con `consent` en la entrada se guarda con `acceptedAt` puesto por el servidor (distinto de `capturedAt`); sin `consent` queda `null`; mismo `clientId` dos veces → `acceptedAt` idéntico (no se sobrescribe). `src/components/submissions-dashboard/submission-consent.test.tsx` (si el proyecto ya tiene tests de componentes; si no, solo Playwright) y `e2e/submissions-dashboard-detail.spec.ts` (ampliar): ficha con `consent` muestra `submission-consent` y ambos enlaces; ficha sin `consent` no. El fixture `prisma/fixtures/submissions-dashboard.fixtures.ts` gana una función para crear una respuesta con `consent`.
+- **Tests:** `submission.service.test.ts` — `describe("CA-SUB-16")`: con `consent` en la entrada se guarda con `acceptedAt` puesto por el servidor (distinto de `capturedAt`); sin `consent` queda `null`; mismo `clientId` dos veces → `acceptedAt` idéntico (no se sobrescribe). `src/components/submissions-dashboard/submission-consent.test.tsx` (si el proyecto ya tiene tests de componentes; si no, solo Playwright) y `e2e/submissions-dashboard-detail.spec.ts` (ampliar): ficha con `consent` muestra `submission-consent` y ambos enlaces; ficha sin `consent` no. El fixture `prisma/fixtures/submissions-dashboard.fixtures.ts` gana una función para crear una respuesta con `consent`.
 - **Salidas:** CSV y Excel (`outputs`) no cambian en #38 (pregunta 5 del issue). `Submission.consent` forma parte de la fila y por tanto de la exportación completa de privacy-gdpr.
 
 ## Tareas de desarrollo
@@ -545,9 +545,14 @@ export function parseSubmissionConsent(raw: unknown): SubmissionConsent | null; 
 | 20 | #27 | Servicio `createSubmission` y `versions` en `listSubmissions` (+ tests) | 18, 19 |
 | 21 | #27 | Tabla y barra de filtros con versión; ampliar el e2e del listado | 20 |
 
+## Límite de recepciones por plan (#40)
+
+`createSubmission` llama a `assertUsage(organizationId, form.id, "submission", now)` (módulo `admin-settings`) justo antes de `insertSubmission`, después de la idempotencia y la validación, y llama a `refundUsage` si el insert falla o pierde la carrera de idempotencia. Lanza `PlanLimitError` (nuevo en `src/lib/errors.ts`; HTTP 429 para el consumidor). Detalle en [`admin-settings/design.md`](../admin-settings/design.md#createsubmission-rf-set-11).
+
 ## Historial de cambios
 
 - 2026-11-27 — Issue #38: sección «Prueba de aceptación de términos» (`Submission.consent`, `SubmissionConsentSchema`, bloque en la ficha).
+- 2026-11-27 — Límite de recepciones por plan en `createSubmission` (#40).
 - 2026-11-18 — Diseño inicial (#7): `Submission` sin clave foránea a `Form`/`FormVersion` (identificador lógico `formId` + copia inmutable del esquema en `formVersionSnapshot`, RF-SUB-11); listado paginado y filtrable, ficha de detalle solo lectura y panel de inicio, todos como Server Components sin ninguna mutación; mapa con `leaflet`/`react-leaflet` (dependencia nueva, pendiente de aprobación); marcador de posición para fotos/firma mientras no exista `file-storage`; RNF-SUB-02 fuera del plan de pruebas automático (riesgo anotado).
 - 2026-11-26 — Issue #28 (ver `specs/outputs/design.md`): `Submission.formVersionNumber Int?` (nullable); `listSubmissionsByForm` pasa a usar `buildSubmissionWhere` y `listSubmissions` a usar `toListFilters`, sin cambiar su comportamiento; nuevas `countSubmissionsOfForm` y `listSubmissionsForExport`; el listado muestra los enlaces de exportación.
 - 2026-11-26 — Diseño de la recepción (#27): servicio `createSubmission` idempotente validado contra la versión indicada, actor `user`/`anonymous`, límite de 256 KiB y validación de claves de archivo propias, campos `formVersionId`, `formVersionNumber` y `submittedByUserId` (nulables, sin clave foránea), versión visible y filtrable en el listado. Sin route handler en #27. Las tareas 17 a 21 son de #27 (las 1 a 16 son de #7 y ya están hechas).

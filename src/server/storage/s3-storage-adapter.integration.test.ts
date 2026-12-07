@@ -2,19 +2,21 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { createS3StorageAdapter } from "./s3-storage-adapter";
 
-// Requiere MinIO real (npm run test:stack:run -- env STORAGE_INTEGRATION=1 npx vitest run ...).
+// Requiere Garage real (npm run test:stack:run -- env STORAGE_INTEGRATION=1 npx vitest run ...).
 // Cubre: CA-STO-01, RNF-STO-01, RNF-STO-03.
 
 const enabled = process.env.STORAGE_INTEGRATION === "1";
 const bucket = process.env.S3_BUCKET ?? "formia";
-const endpoint = process.env.S3_ENDPOINT ?? "http://minio:9000";
+const endpoint = process.env.S3_ENDPOINT ?? "http://garage:3900";
 
-describe.skipIf(!enabled)("s3-storage-adapter (MinIO)", () => {
+describe.skipIf(!enabled)("s3-storage-adapter (Garage)", () => {
   const adapter = createS3StorageAdapter({
     endpoint,
-    region: process.env.S3_REGION ?? "eu-west-1",
-    accessKey: process.env.S3_ACCESS_KEY ?? "minioadmin",
-    secretKey: process.env.S3_SECRET_KEY ?? "minioadmin",
+    region: process.env.S3_REGION ?? "garage",
+    accessKey: process.env.S3_ACCESS_KEY ?? "GK0123456789abcdef01234567",
+    secretKey:
+      process.env.S3_SECRET_KEY ??
+      "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     bucket,
     forcePathStyle: true,
   });
@@ -32,12 +34,13 @@ describe.skipIf(!enabled)("s3-storage-adapter (MinIO)", () => {
     for (const key of keys) await adapter.delete(key);
   });
 
-  it("la URL firmada expired da 403 pasado su tiempo de vida", async () => {
+  it("la URL firmada expired se rechaza pasado su tiempo de vida", async () => {
     const key = await upload();
     const url = await adapter.getSignedUrl(key, 1);
     expect((await fetch(url)).status).toBe(200);
     await new Promise((resolve) => setTimeout(resolve, 2500));
-    expect((await fetch(url)).status).toBe(403);
+    // Garage responde 400 (ExpiredToken) donde MinIO respondía 403.
+    expect([400, 403]).toContain((await fetch(url)).status);
   });
 
   it("rechaza (Error) una vida de más de 900 s", async () => {

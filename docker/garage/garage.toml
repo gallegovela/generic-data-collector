@@ -1,0 +1,13 @@
+# Garage de un solo nodo. Solo vale para desarrollo y pruebas: el rpc_secret
+# está en el repositorio. En producción propia se pisa con GARAGE_RPC_SECRET.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "sqlite"
+replication_factor = 1
+rpc_bind_addr = "0.0.0.0:3901"
+rpc_public_addr = "garage:3901"
+rpc_secret = "5a1c0de5a1c0de5a1c0de5a1c0de5a1c0de5a1c0de5a1c0de5a1c0de5a1c0de5"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "0.0.0.0:3900"
