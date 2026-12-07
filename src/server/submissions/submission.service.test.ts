@@ -1,8 +1,19 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+// RF-OUT-13: espía que delega en la implementación real salvo que un test la cambie.
+const scheduleDeliveries = vi.hoisted(() => vi.fn());
+vi.mock("@/server/outputs/delivery.service", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/server/outputs/delivery.service")>();
+  scheduleDeliveries.mockImplementation(actual.scheduleDeliveries);
+  return { ...actual, scheduleDeliveries };
+});
 import { ConflictError, ForbiddenError, NotFoundError, PlanLimitError } from "@/lib/errors";
 import { ensureGenericPlan } from "@/server/admin-settings/test-helpers";
 import type { FormVersion } from "@/lib/form-schema";
-import type { CreateSubmissionInput } from "@/lib/submissions-dashboard/create-submission.schema";
+import {
+  parseSubmissionConsent,
+  type CreateSubmissionInput,
+} from "@/lib/submissions-dashboard/create-submission.schema";
 import { SubmissionValidationError } from "@/lib/submissions-dashboard/submission-errors";
 import { createOrganization } from "@/server/auth/organization.repository";
 import { prisma } from "@/server/db/client";
@@ -167,6 +178,37 @@ describe("createSubmission", () => {
     await prisma.organization.deleteMany({ where: { id: { in: [org.id, otherOrg.id] } } });
   });
 
+  describe("CA-SUB-16", () => {
+    const consent = {
+      termsUrl: "https://example.com/terminos",
+      privacyUrl: "https://example.com/privacidad",
+      formVersionNumber: 1,
+    };
+
+    // Cubre: CA-SUB-16
+    it("con consent guarda acceptedAt puesto por el servidor, distinto de capturedAt", async () => {
+      const { submission } = await createSubmission(input({ consent }));
+      const saved = parseSubmissionConsent(submission.consent);
+      expect(saved).not.toBeNull();
+      expect(saved).toMatchObject(consent);
+      expect(saved?.acceptedAt).not.toBe(submission.capturedAt.toISOString());
+      expect(Math.abs(Date.now() - new Date(saved?.acceptedAt ?? 0).getTime())).toBeLessThan(60_000);
+    });
+
+    it("sin consent queda null", async () => {
+      const { submission } = await createSubmission(input());
+      expect(submission.consent).toBeNull();
+    });
+
+    it("el mismo clientId no cambia acceptedAt", async () => {
+      const i = input({ consent });
+      const first = await createSubmission(i);
+      const second = await createSubmission(i);
+      expect(second.created).toBe(false);
+      expect(second.submission.consent).toEqual(first.submission.consent);
+    });
+  });
+
   describe("CA-SUB-10", () => {
     // Cubre: CA-SUB-10 (PP-SUB-13)
     it("el mismo clientId dos veces deja una sola fila", async () => {
@@ -192,6 +234,29 @@ describe("createSubmission", () => {
       const [a, b] = await Promise.all([createSubmission(i), createSubmission(i)]);
       expect(a.submission.id).toBe(b.submission.id);
       expect([a.created, b.created].filter(Boolean)).toHaveLength(1);
+      expect(await prisma.submission.count({ where: { organizationId: org.id, clientId: i.clientId } })).toBe(1);
+    });
+  });
+
+  describe("RF-OUT-13", () => {
+    // Cubre: RF-OUT-13
+    it("RF-OUT-13: solo dispara los envíos cuando se inserta de verdad (created:true)", async () => {
+      scheduleDeliveries.mockClear();
+      const i = input();
+      const first = await createSubmission(i);
+      expect(first.created).toBe(true);
+      expect(scheduleDeliveries).toHaveBeenCalledTimes(1);
+      expect(scheduleDeliveries.mock.calls[0][0]).toBe(org.id);
+      const second = await createSubmission(i);
+      expect(second.created).toBe(false);
+      expect(scheduleDeliveries).toHaveBeenCalledTimes(1);
+    });
+
+    it("RF-OUT-13: si scheduleDeliveries rechaza, la respuesta se guarda igualmente", async () => {
+      scheduleDeliveries.mockRejectedValueOnce(new Error("boom"));
+      const i = input();
+      const result = await createSubmission(i);
+      expect(result.created).toBe(true);
       expect(await prisma.submission.count({ where: { organizationId: org.id, clientId: i.clientId } })).toBe(1);
     });
   });

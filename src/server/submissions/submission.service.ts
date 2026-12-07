@@ -18,6 +18,7 @@ import {
   SUBMISSIONS_PAGE_SIZE,
   type SubmissionFiltersInput,
 } from "@/lib/submissions-dashboard/submission-filters.schema";
+import { scheduleDeliveries } from "@/server/outputs/delivery.service";
 import {
   findFilterableFields,
   findSubmissionByClientId,
@@ -81,7 +82,7 @@ export async function createSubmission(input: CreateSubmissionInput): Promise<Cr
   if (!parsedInput.success) {
     throw new SubmissionValidationError([{ fieldId: "_", message: "Los datos de la respuesta no son válidos." }]);
   }
-  const { organizationId, actor, form, clientId, answers, capturedAt } = parsedInput.data;
+  const { organizationId, actor, form, clientId, answers, capturedAt, consent } = parsedInput.data;
 
   // 2. Un usuario solo guarda en su propia organización.
   if (actor.kind === "user" && actor.userOrganizationId !== organizationId) {
@@ -134,7 +135,14 @@ export async function createSubmission(input: CreateSubmissionInput): Promise<Cr
       submittedByUserId: actor.kind === "user" ? actor.userId : null,
       submittedByName: actor.kind === "user" ? actor.userName : null,
       capturedAt,
+      consent: consent ? { ...consent, acceptedAt: new Date().toISOString() } : null,
     });
+    // RF-OUT-13: encola los envíos; nunca lanza ni retrasa ni pierde la respuesta.
+    try {
+      await scheduleDeliveries(organizationId, submission);
+    } catch {
+      // Sin contenido: la respuesta ya está guardada.
+    }
     return { submission, created: true };
   } catch (error) {
     await refundUsage(organizationId, form.id, "submission", now).catch(() => undefined);
