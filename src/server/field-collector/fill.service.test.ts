@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ForbiddenError, UnauthorizedError, ValidationError } from "@/lib/errors";
 import type { DraftForm } from "@/lib/form-editor/form-editor.schema";
+import { TEST_CONSENT_INPUT } from "@/lib/form-publishing/consent.fixtures";
 import type { FillSubmissionBody } from "@/lib/field-collector/fill.schema";
 import { SubmissionValidationError } from "@/lib/submissions-dashboard/submission-errors";
 import { createOrganization } from "@/server/auth/organization.repository";
@@ -49,7 +50,10 @@ describe("fill.service", () => {
   async function publish(accessMode: "registered" | "public", d: DraftForm = draft) {
     const form = await createForm(orgA.id, { name: "Fill test" });
     await saveDraft(orgA.id, form.id, { draft: d });
-    const result = await publishForm(orgA.id, "u", form.id, { accessMode });
+    // Desde #38 un formulario `public` solo se publica con términos (RF-PUB-12).
+    const input =
+      accessMode === "public" ? { accessMode, consent: TEST_CONSENT_INPUT } : { accessMode };
+    const result = await publishForm(orgA.id, "u", form.id, input);
     const lookup = await getPublishedFormBySlug(result.slug);
     if (lookup.state !== "published") throw new Error("esperaba published");
     return { formId: form.id, slug: result.slug, versionId: lookup.form.versionId };
@@ -232,7 +236,7 @@ describe("fill.service", () => {
         fields: [{ id: "other", type: "text", label: "Otro", required: true, config: {} }],
       },
     });
-    await publishForm(orgA.id, "u", f.formId, { accessMode: "public" });
+    await publishForm(orgA.id, "u", f.formId, { accessMode: "public", consent: TEST_CONSENT_INPUT });
     const result = await submitFill(f.slug, null, body(f.versionId, { note: "con v1" }));
     const sub = await prisma.submission.findUniqueOrThrow({ where: { id: result.id } });
     expect(sub.formVersionNumber).toBe(1);
