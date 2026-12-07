@@ -477,6 +477,8 @@ Cambios de redirección: `middleware.ts` redirige al `collector` que entra en `/
 
 Otras referencias a `/collect` que se actualizan en el mismo cambio (solo texto/código): `src/server/auth/session.ts`, `middleware.ts` (comentarios incluidos), `e2e/auth-admin-guard.spec.ts`, `e2e/auth-invitation.spec.ts` (comentario y `waitForURL`), `e2e/outputs-export.spec.ts` (comentario), y en otros módulos `specs/form-editor/design.md`, `specs/submissions-dashboard/design.md`, `specs/form-publishing/design.md`, `specs/tenancy-auth/test-plan.md`. `prisma/seed.ts` no cita la ruta (solo el rol); su mensaje y comentarios no cambian. No hay migración.
 
+Al fusionar la rama principal (que ya traía #33 y #40) aparecieron más referencias, que se actualizan igual: `src/app/collect/page.tsx` de #33 (listado con `listPublishedForms`, se elimina: `/forms` lo sustituye y usa la misma función del repositorio), la salida del collector en `src/app/f/[slug]/page.tsx` (`exitPath`), `e2e/admin-settings-access.spec.ts`, y en otros módulos `specs/field-collector/README.md`, `specs/field-collector/design.md` y `specs/admin-settings/` (README, design y test-plan). RF-COL-01 (abrir el formulario desde enlace o QR) no cambia.
+
 ### Motivo de los fallos de login y mensajes (#20)
 
 ```ts

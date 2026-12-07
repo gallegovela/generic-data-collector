@@ -5,7 +5,7 @@
 - **Responsable:** analyst-programmer (escribe en `design` y lo ejecuta en `testPR`), architect (revisa)
 - **Issues:** #26
 
-Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-26` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`), nunca `localhost`. Este módulo necesita PostgreSQL y la app; no usa MinIO ni Mailpit.
+Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-26` de la pull request (con la última rama principal fusionada) y **antes de fusionarla**. Todo se ejecuta en el entorno de pruebas en contenedores (ver "Pruebas en contenedores" en `specs/platform/design.md`): cada comando va dentro del contenedor `tests` con `npm run test:stack:run -- <comando>`, y los servicios se llaman por su nombre (`web`, `postgres`), nunca `localhost`. Este módulo necesita PostgreSQL y la app; no usa Garage ni Mailpit.
 
 Convención: cada test cuyo título contiene el identificador del criterio (`CA-PUB-0N`) se selecciona con `-t "CA-PUB-0N"` (Vitest) o `-g "CA-PUB-0N"` (Playwright). «Pasan» significa: código de salida 0, al menos un test seleccionado y ninguno fallido ni omitido.
 

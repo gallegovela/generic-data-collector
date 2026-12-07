@@ -4,7 +4,7 @@
 # specs/platform/design.md.
 #
 #   npm run test:stack:up                      construye las imágenes de la rama, levanta
-#                                              los servicios, crea el bucket, migra la base
+#                                              los servicios, prepara Garage (layout, clave y bucket), migra la base
 #                                              de datos y arranca la app (servicio web)
 #   npm run test:stack:run -- <comando...>     ejecuta un comando en el contenedor `tests`
 #                                              (p. ej. npm test, npx playwright test,
@@ -22,10 +22,10 @@ COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-formia-test}"
 export COMPOSE_PROJECT_NAME
 
 # Los perfiles van explícitos para que el COMPOSE_PROFILES de .env (p. ej.
-# "none" en el servidor) no deje las pruebas sin PostgreSQL ni MinIO.
+# "none" en el servidor) no deje las pruebas sin PostgreSQL ni Garage.
 compose() {
   docker compose -f docker-compose.yml -f docker-compose.test.yml \
-    --profile tests --profile postgres --profile minio "$@"
+    --profile tests --profile postgres --profile garage "$@"
 }
 
 command="${1:-}"
@@ -34,8 +34,8 @@ command="${1:-}"
 case "$command" in
   up)
     compose build
-    compose up -d --wait postgres minio mailpit
-    compose run --rm minio-init
+    compose up -d --wait postgres garage mailpit
+    compose run --rm garage-init
     compose run --rm tests env -u NODE_ENV npm run db:migrate
     compose up -d --wait web
     ;;

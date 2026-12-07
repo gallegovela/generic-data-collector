@@ -12,15 +12,15 @@ services:
     # Dentro de la red de Docker la app llega a los servicios por su
     # nombre, nunca por localhost. Estos valores pisan los de .env para
     # que no dependan de cómo se haya rellenado. Por defecto apuntan a los
-    # contenedores de este fichero (formia-postgres, minio); para usar
+    # contenedores de este fichero (formia-postgres, garage); para usar
     # servicios externos se cambian POSTGRES_HOST, POSTGRES_PORT y
     # S3_DOCKER_ENDPOINT en .env (ver "Servicios propios o externos").
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-formia}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD es obligatoria}@${POSTGRES_HOST:-formia-postgres}:${POSTGRES_PORT:-5432}/${POSTGRES_DB:-formia}
-      S3_ENDPOINT: ${S3_DOCKER_ENDPOINT:-http://minio:9000}
+      S3_ENDPOINT: ${S3_DOCKER_ENDPOINT:-http://garage:3900}
       S3_FORCE_PATH_STYLE: "true"
-    # Sin depends_on de postgres ni minio: docker-compose v1 (el del
+    # Sin depends_on de postgres ni garage: docker-compose v1 (el del
     # deploy) falla si una dependencia está desactivada por perfil. Si la
     # base de datos tarda en arrancar, restart: unless-stopped reintenta.
     depends_on:
@@ -31,15 +31,15 @@ services:
 
   # Servicios propios o externos
   # ----------------------------
-  # PostgreSQL y MinIO llevan los perfiles `postgres` y `minio`, definidos
+  # PostgreSQL y Garage llevan los perfiles `postgres` y `garage`, definidos
   # en docker-compose.yml; COMPOSE_PROFILES en .env decide cuáles arrancan.
   #
   # En producción solo la app expone puerto hacia el exterior; el resto
   # de servicios queda accesible únicamente en la red interna de Docker.
   # Las credenciales salen de .env (docker compose lo lee para interpolar
   # ${...}), así la app y cada servicio comparten los mismos valores.
-  # Ojo: Postgres y MinIO solo aplican estas credenciales al inicializar
-  # un volumen vacío; si el volumen ya existe, se mantienen las antiguas.
+  # Ojo: Postgres solo aplica sus credenciales al inicializar un volumen
+  # vacío. Garage importa la clave S3 en garage-init si aún no existe.
   postgres:
     ports: []
     environment:
@@ -54,11 +54,24 @@ services:
       default:
         aliases: [formia-postgres]
 
-  minio:
+  # Garage y garage-init solo en la red del proyecto: sin unirse a la red
+  # compartida, ningún otro contenedor alcanza la RPC (3901). Solo `app`
+  # está en las dos redes.
+  garage:
     ports: []
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?S3_ACCESS_KEY es obligatoria}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?S3_SECRET_KEY es obligatoria}
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET es obligatoria}
+    networks:
+      - default
+
+  garage-init:
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY es obligatoria}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY es obligatoria}
+      S3_BUCKET: ${S3_BUCKET:-formia}
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?GARAGE_RPC_SECRET es obligatoria}
+    networks:
+      - default
 
   mailpit:
     ports: []

@@ -57,9 +57,26 @@ export class UnsupportedMediaTypeError extends Error {
 }
 
 export class RateLimitError extends Error {
-  constructor(message = "Demasiados intentos. Inténtalo de nuevo en unos minutos.") {
+  /** Segundos hasta que se libera cupo (para `Retry-After`), si se conocen. */
+  constructor(
+    message = "Demasiados intentos. Inténtalo de nuevo en unos minutos.",
+    public readonly retryAfterSeconds?: number,
+  ) {
     super(message);
     this.name = "RateLimitError";
+  }
+}
+
+export type PlanLimitKind = "impressions" | "submissions";
+
+/** Límite del plan de uso alcanzado (HTTP 429 para el consumidor). */
+export class PlanLimitError extends Error {
+  constructor(
+    public readonly limit: PlanLimitKind,
+    message = "Se ha alcanzado el límite de tu plan. Inténtalo más tarde.",
+  ) {
+    super(message);
+    this.name = "PlanLimitError";
   }
 }
 
