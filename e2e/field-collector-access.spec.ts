@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { FILL_RATE_LIMITS } from "@/lib/field-collector/fill.schema";
 import { hashPassword } from "@/server/auth/auth.service";
+import { createOrganization } from "@/server/auth/organization.repository";
 import { saveDraft } from "@/server/forms/form.service";
 import { prisma } from "@/server/db/client";
 import { JPEG_MIN, photoFile } from "./fixtures/images";
@@ -19,7 +20,7 @@ const OTHER_EMAIL = `e2e-collector-${Date.now()}@other.formia.local`;
 let otherOrgId: string;
 
 test.beforeAll(async () => {
-  const org = await prisma.organization.create({ data: { name: `Otra org e2e ${Date.now()}` } });
+  const org = await createOrganization({ name: `Otra org e2e ${Date.now()}` });
   otherOrgId = org.id;
   await prisma.user.create({
     data: {
