@@ -249,7 +249,7 @@ if (maxFileBytes !== null && bytes.byteLength > maxFileBytes) {
 | Criterio | Tipo | Fichero |
 | --- | --- | --- |
 | CA-SET-01 | Vitest | `src/server/admin-settings/plan.actions.test.ts` (sin sesión → `UnauthorizedError`; `collector` → `ForbiddenError`; admin → ok) |
-| CA-SET-01 | Playwright | `e2e/admin-settings-access.spec.ts` (collector → `/collect`; anónimo → `/login`; admin ve «Planes») |
+| CA-SET-01 | Playwright | `e2e/admin-settings-access.spec.ts` (collector → `/forms`; anónimo → `/login`; admin ve «Planes») |
 | CA-SET-02, 03 | Vitest (Prisma real) | `src/server/submissions/submission.service.test.ts` (describe «límite de plan») |
 | CA-SET-04 | Vitest | `src/server/storage/storage.service.test.ts` (describe «límite de plan») |
 | CA-SET-05, 06, 08, 11 | Vitest (Prisma real) | `src/server/admin-settings/usage-limits.service.test.ts` y `usage.repository.test.ts` |
@@ -284,4 +284,5 @@ Los tests de contadores usan el parámetro `now` para fijar la hora (p. ej. comp
 
 ## Historial de cambios
 
+- 2026-12-07 — Solo texto (#39): CA-SET-01 espera `/forms` en lugar de `/collect`.
 - 2026-11-27 — Diseño inicial: modelo `Plan` y `UsageCounter`, contador atómico, server actions, aplicación en `createSubmission` y `uploadFile` (#40).

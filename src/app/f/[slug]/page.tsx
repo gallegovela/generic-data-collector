@@ -57,7 +57,7 @@ export default async function FillFormPage({ params }: { params: Promise<{ slug:
       // Sin organizationId: el cliente no lo necesita ni debe conocerlo.
       form={{ versionId: form.versionId, schema: form.schema, theme: form.theme }}
       mode={user ? "user" : "anonymous"}
-      exitPath={user?.role === "admin" ? "/admin/forms" : "/collect"}
+      exitPath={user?.role === "admin" ? "/admin/forms" : "/forms"}
     />
   );
 }

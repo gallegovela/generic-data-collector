@@ -39,7 +39,7 @@ Dar a los administradores una sección de configuración (`/admin/settings`) y, 
 
 | ID | Prioridad | Requisito |
 | --- | --- | --- |
-| RF-SET-01 | Must | `/admin/settings` y todas sus subrutas solo las abre un `admin`. Un `collector` es redirigido a `/collect` y un anónimo a `/login`. Todas las server actions del módulo exigen sesión `admin` (401 / 403 si no). |
+| RF-SET-01 | Must | `/admin/settings` y todas sus subrutas solo las abre un `admin`. Un `collector` es redirigido a `/forms` (antes `/collect`, retirada en #39) y un anónimo a `/login`. Todas las server actions del módulo exigen sesión `admin` (401 / 403 si no). |
 | RF-SET-02 | Must | La sección tiene una barra de subsecciones y una página índice que redirige a la primera (`/admin/settings/plans`). Añadir una subsección es añadir una entrada a una lista y una página, sin tocar el resto. El menú de `/admin` gana el enlace «Ajustes». |
 | RF-SET-03 | Must | Un `Plan` tiene nombre (único, 1–80 caracteres), `maxImpressionsPerHour`, `maxSubmissionsPerHour` y `maxFileBytes`. Cada límite es un entero positivo o nulo; nulo significa «sin límite». |
 | RF-SET-04 | Must | El administrador puede listar planes (con el número de organizaciones que los usan), crearlos y editarlos. |
@@ -88,7 +88,7 @@ flowchart LR
 
 ## Criterios de aceptación
 
-- **CA-SET-01** — Dado un `collector`, cuando abre `/admin/settings`, entonces se le deniega el acceso (redirección a `/collect`); un anónimo va a `/login`, y las acciones del módulo lanzan `ForbiddenError`/`UnauthorizedError`. (RF-SET-01)
+- **CA-SET-01** — Dado un `collector`, cuando abre `/admin/settings`, entonces se le deniega el acceso (redirección a `/forms`); un anónimo va a `/login`, y las acciones del módulo lanzan `ForbiddenError`/`UnauthorizedError`. (RF-SET-01)
 - **CA-SET-02** — Dado un admin, cuando fija `maxSubmissionsPerHour` a 2 y se envían 3 respuestas distintas a un formulario en la misma hora, entonces la tercera lanza `PlanLimitError` y no se crea la `Submission`. (RF-SET-09, RF-SET-11)
 - **CA-SET-03** — Dado el mismo caso, cuando se reenvía la primera respuesta con su `clientId`, entonces no consume cupo y devuelve la ya guardada (`created: false`). (RF-SET-11)
 - **CA-SET-04** — Dado un plan con `maxFileBytes` de 1 MB, cuando se sube un archivo de 2 MB, entonces se rechaza con un error claro y no se guarda; uno de 500 KB se acepta. (RF-SET-12)
@@ -114,4 +114,5 @@ flowchart LR
 
 ## Historial de cambios
 
+- 2026-12-07 — Solo texto (#39): el `collector` se redirige a `/forms` en lugar de `/collect` (RF-SET-01, CA-SET-01).
 - 2026-11-27 — Creación del módulo: RF-SET-01 a RF-SET-13, RNF-SET-01 a RNF-SET-03, CA-SET-01 a CA-SET-11 (#40).

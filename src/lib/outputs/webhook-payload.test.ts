@@ -14,6 +14,7 @@ const submission = {
   formVersionId: "v1",
   formVersionNumber: 3,
   submittedByUserId: null,
+  consent: null,
   capturedAt: new Date("2026-01-01T10:00:00Z"),
   syncedAt: new Date("2026-01-01T10:05:00Z"),
   createdAt: new Date("2026-01-01T10:05:00Z"),

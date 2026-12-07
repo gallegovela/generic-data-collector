@@ -147,21 +147,21 @@ export function findVersionById(versionId: string): Promise<FormVersion | null> 
   return prisma.formVersion.findUnique({ where: { id: versionId } });
 }
 
+export type PublishedFormRow = { id: string; name: string; slug: string };
+
 /**
- * Formularios publicados de una organización (para el listado de recogida).
+ * Formularios publicados (no archivados, con slug) de la organización,
+ * ordenados por nombre. Siempre filtra por `organizationId`.
  *
- * Cubre: RF-COL-01
+ * Cubre: RF-AUT-09, CA-AUT-14
  */
-export function listPublishedForms(
-  organizationId: string,
-): Promise<Array<{ id: string; name: string; slug: string }>> {
-  return prisma.form
-    .findMany({
-      where: { organizationId, status: "published", archivedAt: null, slug: { not: null } },
-      select: { id: true, name: true, slug: true },
-      orderBy: { name: "asc" },
-    })
-    .then((rows) =>
-      rows.flatMap((r) => (r.slug === null ? [] : [{ id: r.id, name: r.name, slug: r.slug }])),
-    );
+export async function listPublishedForms(organizationId: string): Promise<PublishedFormRow[]> {
+  const rows = await prisma.form.findMany({
+    where: { organizationId, status: "published", archivedAt: null, slug: { not: null } },
+    select: { id: true, name: true, slug: true },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+  return rows.flatMap((row) =>
+    row.slug === null ? [] : [{ id: row.id, name: row.name, slug: row.slug }],
+  );
 }
