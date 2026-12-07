@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createOrganization } from "@/server/auth/organization.repository";
 import { prisma } from "@/server/db/client";
 import { publishViaService, seedForm, textField, uniqueName } from "./helpers/form-publishing";
 
@@ -32,7 +33,7 @@ test.beforeAll(async () => {
   await seedForm(draftName, { title: draftName, fields: [textField("a", "A")] });
   publishedSlug = (await publishViaService(publishedId, "registered")).slug;
 
-  const org = await prisma.organization.create({ data: { name: uniqueName("Org ajena e2e") } });
+  const org = await createOrganization({ name: uniqueName("Org ajena e2e") });
   otherOrgId = org.id;
   await prisma.form.create({
     data: {
