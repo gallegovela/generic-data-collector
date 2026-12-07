@@ -1,7 +1,7 @@
-# PostgreSQL y MinIO solo arrancan si su perfil está activo. Se activan con
+# PostgreSQL y Garage (S3) solo arrancan si su perfil está activo. Se activan con
 # COMPOSE_PROFILES en .env (docker compose lo lee de ahí):
-#   COMPOSE_PROFILES=postgres,minio   -> los dos (valor de .env.example)
-#   COMPOSE_PROFILES=postgres         -> sin MinIO
+#   COMPOSE_PROFILES=postgres,garage  -> los dos (valor de .env.example)
+#   COMPOSE_PROFILES=postgres         -> sin Garage
 #   COMPOSE_PROFILES=none             -> ninguno (servicios externos)
 # Mailpit no tiene perfil: arranca siempre.
 # Ojo: `down` solo para los servicios de los perfiles activos.
@@ -24,22 +24,41 @@ services:
       timeout: 5s
       retries: 5
 
-  minio:
-    image: minio/minio:latest
-    profiles: [minio]
+  # Garage (S3) de un nodo. Solo se publica la API S3; la RPC (3901) no.
+  garage:
+    build: docker/garage
+    profiles: [garage]
     restart: unless-stopped
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
+    command: ["garage", "-c", "/etc/garage.toml", "server"]
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "${GARAGE_S3_PORT:-3900}:3900"
     volumes:
-      - minio-data:/data
+      - garage-data:/var/lib/garage
+    healthcheck:
+      test: ["CMD", "garage", "-c", "/etc/garage.toml", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # Prepara layout, clave y bucket (idempotente) y sale con 0.
+  # Sin `condition` en depends_on: docker-compose v1 (el del deploy) no la admite.
+  garage-init:
+    build: docker/garage
+    profiles: [garage]
+    restart: "no"
+    depends_on:
+      - garage
+    entrypoint: ["/bin/sh", "/init.sh"]
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-GK0123456789abcdef01234567}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      S3_BUCKET: ${S3_BUCKET:-formia}
+    # El CLI de Garage lee la clave del nodo del directorio de metadatos.
+    volumes:
+      - garage-data:/var/lib/garage:ro
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.21.8
     restart: unless-stopped
     ports:
       - "1025:1025"
@@ -51,5 +70,5 @@ services:
 
 volumes:
   postgres-data:
-  minio-data:
+  garage-data:
   mailpit-data:

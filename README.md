@@ -16,7 +16,7 @@ cd generic-data-collector
 
 cp .env.example .env            # ajusta los valores si lo necesitas
 
-docker compose up -d            # PostgreSQL, MinIO y Mailpit (según COMPOSE_PROFILES)
+docker compose up -d            # PostgreSQL, Garage (S3) y Mailpit (según COMPOSE_PROFILES)
 
 npm install                     # también genera el cliente de Prisma
 npm run db:migrate               # aplica las migraciones (ninguna todavía)
@@ -62,15 +62,23 @@ runner; si el runner migra al plugin v2, conviene unificar la sintaxis a
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
 
-PostgreSQL y MinIO se pueden desactivar para usar los servicios que ya corren
+> **Migración desde MinIO (#48).** El almacenamiento S3 local pasó de MinIO a
+> Garage, sin consola web (ya no existe el puerto `:9001`). El volumen
+> `minio-data` no se migra: los archivos subidos en local se pierden. Copia
+> `.env.example` a `.env` de nuevo (cambian `COMPOSE_PROFILES`, `S3_ENDPOINT`,
+> `S3_REGION` y las credenciales) y ejecuta `docker compose up -d`.
+> `S3_ACCESS_KEY` tiene formato `GK` + 24 hexadecimales y `S3_SECRET_KEY` 64
+> hexadecimales; en producción propia hace falta además `GARAGE_RPC_SECRET`.
+
+PostgreSQL y Garage se pueden desactivar para usar los servicios que ya corren
 en el servidor. Se controla en `.env` (o en las variables del environment
 `ionosL1`, de donde `deploy.yml` genera `.env`):
 
 | Variable | Servicios propios (por defecto) | Servicios externos del servidor |
 | --- | --- | --- |
-| `COMPOSE_PROFILES` | `postgres,minio` | `none` (o solo `postgres` / `minio`) |
+| `COMPOSE_PROFILES` | `postgres,garage` | `none` (o solo `postgres` / `garage`) |
 | `POSTGRES_HOST`, `POSTGRES_PORT` | `formia-postgres`, `5432` | p. ej. `shared-postgres`, `5432` |
-| `S3_DOCKER_ENDPOINT` | `http://minio:9000` | p. ej. `http://shared-garage:3900` |
+| `S3_DOCKER_ENDPOINT` | `http://garage:3900` | p. ej. `http://shared-garage:3900` |
 | `SHARED_NETWORK` | `gallegovela-shared` | red Docker de los servicios externos |
 | `APP_PORT` | `3000` | puerto del host para la app (solo en `127.0.0.1`, detrás de nginx) |
 

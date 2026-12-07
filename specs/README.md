@@ -28,6 +28,8 @@ flowchart TD
   GDPR[privacy-gdpr] -.-> SUB
   GDPR -.-> STO
   SEED[demo-seed] -.-> SUB
+  SET[admin-settings] -.-> SUB
+  SET -.-> STO
 ```
 
 ## Índice
@@ -39,7 +41,7 @@ flowchart TD
 | 3 | [form-schema](form-schema/README.md) | `FSC` | Esquema JSON versionado del formulario (Zod), tipos de campo y lógica condicional | diseñado |
 | 4 | [theming](theming/README.md) | `THM` | Logo, colores y tipografía por organización | borrador |
 | 5 | [file-storage](file-storage/README.md) | `STO` | Fotos, firmas y logos en almacenamiento privado con URLs firmadas | diseñado |
-| 6 | [field-collector](field-collector/README.md) | `COL` | PWA para rellenar formularios en el móvil, sin conexión, con foto, firma y GPS | borrador |
+| 6 | [field-collector](field-collector/README.md) | `COL` | PWA para rellenar formularios en el móvil, sin conexión, con foto, firma y GPS | diseñado (relleno en línea, #33) |
 | 7 | [form-editor](form-editor/README.md) | `EDT` | Editor visual con arrastrar y soltar | diseñado |
 | 8 | [form-publishing](form-publishing/README.md) | `PUB` | Publicación, versiones, modo de acceso, enlace y código QR | diseñado |
 | 9 | [ai-assistant](ai-assistant/README.md) | `AI` | Creación y modificación de formularios con IA a partir de texto o foto | borrador |
@@ -48,6 +50,7 @@ flowchart TD
 | 12 | [public-api](public-api/README.md) | `API` | API REST de solo lectura con claves por organización | borrador |
 | 13 | [privacy-gdpr](privacy-gdpr/README.md) | `GDPR` | RGPD transversal: logs, retención, exportación y borrado de una organización | borrador |
 | 14 | [demo-seed](demo-seed/README.md) | `SEED` | Datos de ejemplo y recorrido de la demo con Playwright | borrador |
+| 15 | [admin-settings](admin-settings/README.md) | `SET` | Sección de ajustes para administradores y planes de uso con límites por formulario | diseñado |
 
 El orden es el de construcción recomendado; los módulos transversales (`privacy-gdpr`) aplican desde el principio.
 

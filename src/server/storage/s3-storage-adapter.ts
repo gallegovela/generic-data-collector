@@ -21,7 +21,7 @@ export type S3StorageConfig = {
 };
 
 /**
- * Implementación S3 (MinIO, S3 o Azure Blob en modo S3). Dos clientes: uno
+ * Implementación S3 (Garage, S3 o Azure Blob en modo S3). Dos clientes: uno
  * para operar con `endpoint` y otro solo para firmar con el host que ve el
  * navegador. Sin ACL: el bucket nunca es público.
  *

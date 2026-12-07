@@ -2,7 +2,7 @@ import { getEnv } from "@/lib/env";
 import { createS3StorageAdapter } from "./s3-storage-adapter";
 
 /**
- * Interfaz única de almacenamiento. Hoy hay una implementación S3 (MinIO
+ * Interfaz única de almacenamiento. Hoy hay una implementación S3 (Garage
  * en local, Azure Blob en modo S3 solo cambiando variables) y otra en
  * memoria para tests.
  *

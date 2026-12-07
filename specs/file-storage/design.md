@@ -6,7 +6,7 @@
 
 ## Resumen
 
-Se construye un servicio de almacenamiento privado sobre S3 (MinIO en local). Tres decisiones:
+Se construye un servicio de almacenamiento privado sobre S3 (Garage en local). Tres decisiones:
 
 1. **La respuesta guarda la clave, no una URL** (RF-STO-08). La clave es `org/<organizationId>/<tipo>/<uploadId>.<ext>`, donde `uploadId` es un UUID generado en el cliente. Como la clave se deriva de `uploadId`, la subida es idempotente por construcción (RF-STO-06): repetirla produce la misma clave.
 2. **Una sola ruta de lectura** `GET /api/files?key=...` (RF-STO-09): comprueba sesión y que la clave empieza por `org/<organizationId de la sesión>/` y exista en `StoredFile`; responde `302` a una URL firmada de 900 s como máximo. Panel, PDF y exportación usan esa ruta.
@@ -14,9 +14,9 @@ Se construye un servicio de almacenamiento privado sobre S3 (MinIO en local). Tr
 
 Los tipos se validan por **firma binaria** (magic bytes) con una función propia de unas pocas líneas, sin dependencia nueva (JPG `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`, WEBP `RIFF....WEBP`, HEIC `ftyp` en los bytes 4-11 (`....ftyp` + marca de 4 bytes en 8-11) `heic|heix|heif|mif1|msf1|hevc`, PDF `%PDF-`).
 
-El adaptador es una interfaz (`StorageAdapter`) con una implementación S3 (`@aws-sdk/client-s3` y `@aws-sdk/s3-request-presigner`, **dependencias nuevas, aprobadas por el arquitecto en #25**; valen para MinIO y para Azure Blob en modo S3). Para los tests unitarios hay una implementación en memoria; el adaptador S3 se prueba contra el MinIO del entorno de pruebas.
+El adaptador es una interfaz (`StorageAdapter`) con una implementación S3 (`@aws-sdk/client-s3` y `@aws-sdk/s3-request-presigner`, **dependencias nuevas, aprobadas por el arquitecto en #25**; valen para Garage y para Azure Blob en modo S3). Para los tests unitarios hay una implementación en memoria; el adaptador S3 se prueba contra el Garage del entorno de pruebas.
 
-Las URLs firmadas se generan para `S3_PUBLIC_ENDPOINT` (opcional; por defecto `S3_ENDPOINT`): dentro de Docker la app habla con `http://minio:9000`, que el navegador no alcanza. Si `S3_PUBLIC_ENDPOINT` está definido, el cliente de firma usa ese host.
+Las URLs firmadas se generan para `S3_PUBLIC_ENDPOINT` (opcional; por defecto `S3_ENDPOINT`): dentro de Docker la app habla con `http://garage:3900`, que el navegador no alcanza. Si `S3_PUBLIC_ENDPOINT` está definido, el cliente de firma usa ese host.
 
 ## Modelo de datos
 
@@ -87,7 +87,7 @@ Se añaden a `envSchema` (`src/lib/env.ts`) y a `.env.example`:
 | Servicio | `src/server/storage/storage.service.ts` | Subida, URL firmada, vinculación a respuesta. |
 | Entrada | `src/app/api/files/route.ts` | `POST` (subida) y `GET` (redirección firmada). |
 | Config | `src/lib/env.ts`, `.env.example` (modificar) | Variables nuevas. |
-| Entorno de pruebas | `docker-compose.test.yml` (sin cambios si `STORAGE_*` usan su valor por defecto) | El bucket `formia` ya lo crea `minio-init`. |
+| Entorno de pruebas | `docker-compose.test.yml` (sin cambios si `STORAGE_*` usan su valor por defecto) | El bucket `formia` ya lo crea `garage-init`. |
 
 ## Contratos
 
@@ -150,7 +150,7 @@ export function createS3StorageAdapter(config: {
 }): StorageAdapter;
 ```
 
-- `createS3StorageAdapter` crea dos `S3Client` (uno para operaciones con `endpoint`, otro solo para firmar con `publicEndpoint ?? endpoint`). `getSignedUrl` usa `GetObjectCommand` y `@aws-sdk/s3-request-presigner`. `put` usa `PutObjectCommand` con `ContentType` y **sin ACL**. El bucket nunca se hace público (RNF-STO-01); la app no crea el bucket (lo crea `minio-init`/el despliegue).
+- `createS3StorageAdapter` crea dos `S3Client` (uno para operaciones con `endpoint`, otro solo para firmar con `publicEndpoint ?? endpoint`). `getSignedUrl` usa `GetObjectCommand` y `@aws-sdk/s3-request-presigner`. `put` usa `PutObjectCommand` con `ContentType` y **sin ACL**. El bucket nunca se hace público (RNF-STO-01); la app no crea el bucket (lo crea `garage-init`/el despliegue).
 - Con Azure Blob en modo S3 basta con cambiar variables (RNF-STO-03); ningún código lee un nombre de proveedor.
 
 ### Repositorio (`stored-file.repository.ts`)
@@ -236,7 +236,7 @@ sequenceDiagram
   participant R as POST /api/files
   participant S as storage.service
   participant D as StoredFile (DB)
-  participant B as S3/MinIO
+  participant B as S3/Garage
   C->>R: multipart (file, kind, uploadId)
   R->>S: uploadFile(org, ...)
   S->>S: tamaño y tipo real (firma binaria)
@@ -277,7 +277,7 @@ sequenceDiagram
 - Datos personales: las fotos y firmas pueden serlo; alojamiento en la UE depende del despliegue (RNF-STO-02, ya cubierto por `platform`).
 - **Límite de tamaño en el despliegue:** un proxy como nginx (1 MB por defecto) puede devolver 413 antes de llegar a la app. En el despliegue, `client_max_body_size` debe ser ≥ `STORAGE_MAX_UPLOAD_BYTES` (más el margen de 1 MB del multipart). Si no, fallarán las fotos del móvil en la demo.
 - **Lectura por cualquier sesión de la organización:** un `collector` puede abrir cualquier archivo de su organización si conoce la clave. Es aceptable en el piloto: la clave lleva un UUID no enumerable.
-- **S3_PUBLIC_ENDPOINT en producción:** cómo se expone el almacenamiento al navegador (nginx delante de MinIO, Azure o S3 público) lo decide el despliegue, no #25. En `.env.example` la variable va comentada o vacía: si apuntara a `localhost`, el entorno de pruebas firmaría URLs inalcanzables desde el contenedor `tests`.
+- **S3_PUBLIC_ENDPOINT en producción:** cómo se expone el almacenamiento al navegador (nginx delante de Garage, Azure o S3 público) lo decide el despliegue, no #25. En `.env.example` la variable va comentada o vacía: si apuntara a `localhost`, el entorno de pruebas firmaría URLs inalcanzables desde el contenedor `tests`.
 - **Riesgo HEIC:** los navegadores no muestran HEIC en `<img>`. Se guarda tal cual; `field-collector` y el panel tendrán que tenerlo en cuenta (no se convierte en #25).
 
 ## Tests
@@ -285,13 +285,13 @@ sequenceDiagram
 | Criterio | Tipo | Fichero |
 | --- | --- | --- |
 | RF-STO-01, RF-STO-04 | Vitest | `src/lib/file-storage/file-type.test.ts`, `src/lib/file-storage/file-key.test.ts` |
-| CA-STO-01 | Vitest (integración con MinIO, `STORAGE_INTEGRATION=1`) | `src/server/storage/s3-storage-adapter.integration.test.ts` |
+| CA-STO-01 | Vitest (integración con Garage, `STORAGE_INTEGRATION=1`) | `src/server/storage/s3-storage-adapter.integration.test.ts` |
 | CA-STO-02 | Vitest | `src/server/storage/storage.service.test.ts`, `src/app/api/files/route.test.ts` |
 | CA-STO-03 | Vitest | `src/server/storage/storage.service.test.ts`, `src/app/api/files/route.test.ts` |
 | CA-STO-04 | Vitest | `src/server/storage/storage.service.test.ts`, `src/app/api/files/route.test.ts` |
 | CA-STO-05 | Vitest (integración con Prisma) | `src/server/storage/stored-file.repository.test.ts`, `storage.service.test.ts` |
 | RF-STO-07 (criterio) | Vitest | `src/server/storage/stored-file.repository.test.ts` |
-| RNF-STO-01, RNF-STO-03 | Vitest (integración con MinIO) | `src/server/storage/s3-storage-adapter.integration.test.ts` |
+| RNF-STO-01, RNF-STO-03 | Vitest (integración con Garage) | `src/server/storage/s3-storage-adapter.integration.test.ts` |
 | RNF-STO-04 | Vitest | `src/server/storage/storage.service.test.ts` |
 
 **Nombres obligatorios de `describe`/`it`:** los casos del plan filtran con `-t`; si el texto no aparece, Vitest ejecuta 0 tests y sale con código 0. Cada filtro tiene que encontrar al menos los tests indicados en el plan:
@@ -307,7 +307,7 @@ sequenceDiagram
 | `huérfan` | "huérfanos" | 3 |
 | `STORAGE\|S3_PUBLIC\|log` | "STORAGE…", "S3_PUBLIC_ENDPOINT…", "log…" | 3 |
 
-Los tests del servicio usan `InMemoryStorageAdapter` y un repositorio con Prisma real (como `submission.repository.test.ts`) o mockeado, según el patrón del módulo vecino. Los de la ruta mockean `requireSession` y el servicio. Los de integración con MinIO se saltan si `STORAGE_INTEGRATION` no vale `1` (`describe.skipIf`), porque en el desarrollo sin MinIO no deben fallar; el plan de pruebas los activa.
+Los tests del servicio usan `InMemoryStorageAdapter` y un repositorio con Prisma real (como `submission.repository.test.ts`) o mockeado, según el patrón del módulo vecino. Los de la ruta mockean `requireSession` y el servicio. Los de integración con Garage se saltan si `STORAGE_INTEGRATION` no vale `1` (`describe.skipIf`), porque en el desarrollo sin Garage no deben fallar; el plan de pruebas los activa.
 
 ## Tareas de desarrollo
 
@@ -317,7 +317,14 @@ Los tests del servicio usan `InMemoryStorageAdapter` y un repositorio con Prisma
 | 2 | #24 | Script de borrado de huérfanos y por organización (usa `findOrphanFiles`) | #25 |
 | 3 | `field-collector` | Subida pública anónima, reducción en dispositivo (RF-STO-05), `attachFilesToSubmission` | #25 |
 
+## Límite de tamaño por plan (#40)
+
+En `uploadFile`, tras el chequeo contra `STORAGE_MAX_UPLOAD_BYTES` y antes de `detectFileType`, se consulta `getEffectiveLimits(organizationId).maxFileBytes` (módulo `admin-settings`); si no es nulo y `bytes.byteLength` lo supera, `PayloadTooLargeError` con el mensaje «El archivo supera el tamaño máximo de tu plan (X MB).» (413, sin cambios en la ruta). Detalle en [`admin-settings/design.md`](../admin-settings/design.md#uploadfile-rf-set-12).
+
 ## Historial de cambios
+
+- 2026-12-05 — MinIO sustituido por Garage (endpoint `garage:3900`, bucket creado por `garage-init`); sin cambios de contratos (#48).
+- 2026-11-27 — Límite de tamaño de archivo por plan (#40).
 
 - 2026-11-26 — Revisión del arquitecto: borrado del objeto sobrante en la carrera con extensiones distintas, notas de despliegue (nginx), HEIC y lectura por sesión (#25).
 - 2026-11-26 — Diseño inicial: adaptador S3, tabla `StoredFile`, rutas `POST`/`GET /api/files`, URLs firmadas (#25).

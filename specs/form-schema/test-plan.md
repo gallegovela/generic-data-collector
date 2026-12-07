@@ -5,7 +5,7 @@
 - **Responsable:** analyst-programmer (escribe en `design` y lo ejecuta en `testPR`), architect (revisa)
 - **Issues:** #5
 
-Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-5` de la pull request y **antes de fusionarla**. `form-schema` es una librería pura (RNF-FSC-01): no necesita PostgreSQL, MinIO ni Mailpit, así que no hay que levantar `docker compose` para ninguno de sus casos.
+Este plan se ejecuta en la etapa `testPR`, sobre la rama `issue-5` de la pull request y **antes de fusionarla**. `form-schema` es una librería pura (RNF-FSC-01): no necesita PostgreSQL, Garage ni Mailpit, así que no hay que levantar `docker compose` para ninguno de sus casos.
 
 ## Preparación
 
