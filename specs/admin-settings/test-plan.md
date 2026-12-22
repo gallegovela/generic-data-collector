@@ -46,7 +46,7 @@ npm run test:stack:run -- npm run db:seed        # plan «Genérico», organizac
   ```bash
   npm run test:stack:run -- npx playwright test e2e/admin-settings-access.spec.ts
   ```
-- **Resultado esperado:** salida 0: el `collector` que abre `/admin/settings` y `/admin/settings/plans` acaba en `/collect`; un anónimo acaba en `/login`; el `admin` ve el encabezado «Ajustes», el enlace «Planes» y llega a `/admin/settings/plans` al abrir `/admin/settings`; el menú de `/admin` muestra «Ajustes».
+- **Resultado esperado:** salida 0: el `collector` que abre `/admin/settings` y `/admin/settings/plans` acaba en `/forms`; un anónimo acaba en `/login`; el `admin` ve el encabezado «Ajustes», el enlace «Planes» y llega a `/admin/settings/plans` al abrir `/admin/settings`; el menú de `/admin` muestra «Ajustes».
 
 ### PP-SET-03 — Gestión de planes en la interfaz
 
@@ -173,5 +173,6 @@ npm run test:stack:down     # en testPR y module-test lo hace el workflow
 
 ## Historial de cambios
 
+- 2026-12-07 — Solo texto (#39): PP del acceso espera `/forms` en lugar de `/collect`.
 - 2026-11-27 — Plan de pruebas inicial: PP-SET-01 a PP-SET-13 (#40).
 - 2026-11-27 — Revisión del arquitecto: PP-SET-04 separa en dos comandos obligatorios el borrado de planes y los tests de `src/lib/admin-settings` (#40).

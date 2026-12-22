@@ -98,10 +98,11 @@ sequenceDiagram
 - La pieza #33 cubre solo el relleno **en línea** (RF-COL-01 a 03, 08 a 11, 13 y 15 a 20). PWA, Dexie, borradores locales, cola y estado de envío (RF-COL-04 a 07, 12, 14) quedan para otra pieza; el envío queda detrás de `submit(clientId, answers, files)` para poder poner la cola delante.
 - RF-COL-13: en #33 los metadatos guardados son la versión y la fecha de captura; el dispositivo no se guarda porque `createSubmission` no lo admite; queda pendiente de la pieza offline (decidido en la revisión de #33). El servidor rechaza con 400 un `capturedAt` posterior a ahora + 24 h.
 - RF-COL-01: el tema de la organización se aplica con el `theme` que devuelve `getPublishedFormBySlug` (hoy `DEFAULT_THEME`; lo sustituirá `theming`).
-- `/collect` (placeholder antiguo, al que redirige `requireAdminPage` a los `collector`) pasa a ser el listado de formularios publicados de la organización con enlace a `/f/<slug>`.
+- El listado de formularios publicados de la organización con enlace a `/f/<slug>` vive en `/forms` (módulo `tenancy-auth`, RF-AUT-09, #39). #33 lo puso en `/collect`; #39 retiró esa ruta.
 
 ## Historial de cambios
 
+- 2026-12-07 — Solo texto (#39): el listado de formularios publicados pasa de `/collect` a `/forms` (`tenancy-auth`); RF-COL-01 no cambia.
 - 2026-11-14 — Creación del módulo.
 - 2026-11-26 — RF-COL-15 a RF-COL-20, RNF-COL-05, CA-COL-04 a CA-COL-10 y supuestos de la pantalla de relleno en línea (#33).
 - 2026-11-26 — Revisión del arquitecto (#33): RF-COL-13 marca «dispositivo» como pendiente de la pieza offline; límite de `capturedAt` en supuestos.

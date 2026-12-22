@@ -309,7 +309,7 @@ sequenceDiagram
 | Error de dominio | HTTP / página | Mensaje en la interfaz |
 | --- | --- | --- |
 | `UnauthorizedError` (de `requireSession`) | — | Redirige a `/login` (vía `requireAdminPage`). |
-| `ForbiddenError` | — | Redirige a `/collect` (rol `collector` en `/admin`). |
+| `ForbiddenError` | — | Redirige a `/forms` (rol `collector` en `/admin`). |
 | `NotFoundError` (respuesta inexistente o de otra organización) | 404 / `notFound()` | "No se ha encontrado la respuesta." |
 | Formulario sin respuestas todavía (`formId` sin ninguna fila) | 200 | No es un error: listado vacío, "No hay respuestas para este formulario todavía.", sin filtros de campo disponibles. |
 
@@ -551,6 +551,7 @@ export function parseSubmissionConsent(raw: unknown): SubmissionConsent | null; 
 
 ## Historial de cambios
 
+- 2026-11-27 — Solo texto (#39): la redirección del `collector` desde `/admin` pasa de `/collect` (retirada) a `/forms`.
 - 2026-11-27 — Issue #38: sección «Prueba de aceptación de términos» (`Submission.consent`, `SubmissionConsentSchema`, bloque en la ficha).
 - 2026-11-27 — Límite de recepciones por plan en `createSubmission` (#40).
 - 2026-11-18 — Diseño inicial (#7): `Submission` sin clave foránea a `Form`/`FormVersion` (identificador lógico `formId` + copia inmutable del esquema en `formVersionSnapshot`, RF-SUB-11); listado paginado y filtrable, ficha de detalle solo lectura y panel de inicio, todos como Server Components sin ninguna mutación; mapa con `leaflet`/`react-leaflet` (dependencia nueva, pendiente de aprobación); marcador de posición para fotos/firma mientras no exista `file-storage`; RNF-SUB-02 fuera del plan de pruebas automático (riesgo anotado).

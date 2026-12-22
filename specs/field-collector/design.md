@@ -29,7 +29,7 @@ Sin cambios en `prisma/schema.prisma`. Se reutilizan `Submission`, `StoredFile` 
 | Interfaz | `src/components/field-collector/fill-form.tsx` | estado, validación, botones, diálogo Descartar |
 | Interfaz | `src/components/field-collector/field-renderer.tsx` | un componente por tipo; `visibleIf` en tiempo real con `isFieldVisible` |
 | Interfaz | `src/components/field-collector/photo-input.tsx`, `signature-pad.tsx`, `gps-input.tsx` | foto (`<input type=file accept="image/*" capture>`), firma (canvas con pointer events, sin dependencia), GPS |
-| Interfaz | `src/app/collect/page.tsx` | listado de formularios publicados de la organización (reemplaza el placeholder) |
+| ~~Interfaz~~ | ~~`src/app/collect/page.tsx`~~ | **Eliminado en #39**: el listado de formularios publicados está en `/forms` (`tenancy-auth`). |
 | Repositorio | `src/server/form-publishing/form-publishing.repository.ts` | añade `listPublishedForms(organizationId)` |
 
 ## Contratos
@@ -125,12 +125,12 @@ Limitación de tasa: **contador propio, separado del login**. `fill-rate-limit.t
 - `clientId = crypto.randomUUID()` al montar (`useRef`), no cambia hasta guardar con éxito: reintentar reutiliza `clientId`, `uploadId`s y `capturedAt` (fijado al primer Guardar).
 - Valores del estado → respuesta: text/time/date/datetime `string`; number `number`; yes_no `boolean`; single_choice `string`; multiple_choice `string[]`; photo `FileRef[]`; signature `FileRef`; gps `GpsAnswer`. Vacío = clave ausente.
 - Guardar: `validateSubmission(schema, answers)`; si falla, errores bajo cada campo (`role="alert"`, `data-testid="field-error-<id>"`) y foco al primero; no se llama a la red. Botón desactivado y «Guardando…» durante el envío.
-- Descartar: si `hasAnyAnswer` abre `AlertDialog` («¿Descartar lo escrito?», `data-testid="discard-confirm"`); si no, sale directamente. Salida: `mode === "user"` → `/admin/forms` (rol admin) o `/collect` (collector); anónimo → `/f/<slug>/cancelled`.
+- Descartar: si `hasAnyAnswer` abre `AlertDialog` («¿Descartar lo escrito?», `data-testid="discard-confirm"`); si no, sale directamente. Salida: `mode === "user"` → `/admin/forms` (rol admin) o `/forms` (collector); anónimo → `/f/<slug>/cancelled`.
 - Tras guardar: aviso «Respuesta guardada» (`data-testid="save-success"`), y redirección al listado (usuario) o a `/f/<slug>/thanks` (anónimo, enlace «Rellenar otra vez» → `/f/<slug>`).
 - GPS: botón «Obtener ubicación» (o automático si `autoCapture`) con `navigator.geolocation.getCurrentPosition`; si se deniega, mensaje «No se pudo obtener la ubicación: permiso denegado» y, si es obligatorio, Guardar muestra el error del campo.
 - Foto: `accept="image/jpeg,image/png,image/webp,image/heic"`; `capture="environment"` solo si `allowGallery === false`; respeta `maxPhotos`. Firma: PNG del canvas, botones Borrar/Repetir.
 - Layout: columna única, `min-h-dvh`, botones fijos abajo (`sticky`), objetivos táctiles ≥ 44 px; legible a 360 px y con teclado virtual. Tema: variables CSS `--primary`/fuente a partir de `form.theme` en el contenedor.
-- `/collect`: lista de `listPublishedForms(user.organizationId)` (nombre + enlace `/f/<slug>`); sin sesión redirige a `/login`.
+- ~~`/collect`~~: retirada en #39. El listado de `listPublishedForms(user.organizationId)` (nombre + enlace `/f/<slug>`) está en `/forms`; ver `specs/tenancy-auth/design.md`.
 
 ## Flujos
 
@@ -204,5 +204,6 @@ Los títulos de test incluyen el identificador del criterio (`CA-COL-0N`) para p
 
 ## Historial de cambios
 
+- 2026-12-07 — #39: se elimina `src/app/collect/page.tsx` (el listado está en `/forms`, `tenancy-auth`) y la salida del collector al descartar pasa a `/forms`.
 - 2026-11-26 — Diseño inicial de la pantalla de relleno en línea (#33)
 - 2026-11-26 — Revisión del arquitecto (#33): `clientIp` por saltos desde el final, límites 60/200 configurables, contador propio de fill, enlace de archivos solo si no están enlazados, `capturedAt` ≤ now + 24 h, test de logs con espías

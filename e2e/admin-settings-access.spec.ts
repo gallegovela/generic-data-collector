@@ -11,12 +11,12 @@ async function login(page: Page, email: string): Promise<void> {
 }
 
 // Cubre: CA-SET-01, RF-SET-01
-test("un collector no entra en los ajustes: va a /collect", async ({ page }) => {
+test("un collector no entra en los ajustes: va a /forms", async ({ page }) => {
   await login(page, "collector@demo.formia.local");
   await page.goto("/admin/settings");
-  await expect(page).toHaveURL(/\/collect$/);
+  await expect(page).toHaveURL(/\/forms$/);
   await page.goto("/admin/settings/plans");
-  await expect(page).toHaveURL(/\/collect$/);
+  await expect(page).toHaveURL(/\/forms$/);
 });
 
 // Cubre: CA-SET-01, RF-SET-01

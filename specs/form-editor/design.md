@@ -360,7 +360,7 @@ sequenceDiagram
 | Error de dominio | HTTP (server actions: campo `error` devuelto, no HTTP) | Mensaje en la interfaz |
 | --- | --- | --- |
 | `UnauthorizedError` (de `requireSession`) | 401 | Redirige a `/login` (vía `requireAdminPage`). |
-| `ForbiddenError` | 403 | Redirige a `/collect` (rol `collector` en `/admin`). |
+| `ForbiddenError` | 403 | Redirige a `/forms` (rol `collector` en `/admin`). |
 | `NotFoundError` | 404 / `notFound()` | "No se ha encontrado el formulario." |
 | `ValidationError` (borrador inválido) | — | El campo señalado en `field-properties-panel.tsx` con el mensaje de `DraftFieldIssue`; el indicador pasa a "No se puede guardar: revisa «<etiqueta del campo>»." (RF-EDT-10, CA-EDT-07) |
 
@@ -470,6 +470,8 @@ Datos de Playwright (CA-EDT-13 y CA-EDT-15): se siembran con Prisma desde el tes
 Actualizar los mocks de `src/server/forms/form.service.test.ts` (líneas con `responseCount: 0`) para incluir `slug: null`.
 
 ## Historial de cambios
+
+- 2026-11-27 — Solo texto (#39): la redirección del `collector` desde `/admin` pasa de `/collect` (retirada) a `/forms`.
 
 - 2026-11-17 — Diseño inicial (#6): modelo `Form` propio (sin `FormVersion`/`Submission`), `DraftFormSchema` sin mínimo de campos, editor con `@dnd-kit`, placeholders para tema real y asistente de IA.
 - 2026-11-17 — Revisión del arquitecto (#6): cobertura de tests para CA-EDT-09 a CA-EDT-12 (RF-EDT-03, 05, 06, 07); `mapDraftIssuesToFields` tipado con `z.ZodError` en vez de `z.core.$ZodIssue[]`, para no depender de un tipo interno de `zod`; aclarado que `mobile-preview.tsx` lista todos los campos sin evaluar `visibleIf`, marcando los condicionales con una insignia.
